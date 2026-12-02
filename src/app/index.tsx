@@ -32,21 +32,17 @@ type Expense = {
 export default function ExpenseTrackerScreen() {
   const db = useSQLiteContext();
 
-  // List & summary state
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [total, setTotal] = useState(0);
 
-  // Form state
   const [editingId, setEditingId] = useState<number | null>(null);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [category, setCategory] = useState('Food');
 
-  // Filter & Search state
   const [selectedFilter, setSelectedFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Load filtered data from SQLite
   const loadData = useCallback(async () => {
     const data = await getFilteredExpenses(db, selectedFilter, searchQuery);
     const sum = await getFilteredTotal(db, selectedFilter, searchQuery);
@@ -54,12 +50,10 @@ export default function ExpenseTrackerScreen() {
     setTotal(sum);
   }, [db, selectedFilter, searchQuery]);
 
-  // Reload whenever filter or search changes
   useEffect(() => {
     loadData();
   }, [loadData]);
 
-  // Reset form back to "Add" mode
   const resetForm = () => {
     setEditingId(null);
     setTitle('');
@@ -67,7 +61,6 @@ export default function ExpenseTrackerScreen() {
     setCategory('Food');
   };
 
-  // Handle Add or Update
   const handleSave = async () => {
     const parsedAmount = parseFloat(amount);
     if (!title.trim() || isNaN(parsedAmount) || parsedAmount <= 0) {
@@ -85,7 +78,6 @@ export default function ExpenseTrackerScreen() {
     await loadData();
   };
 
-  // Populate form when tapping a card to edit
   const handleStartEdit = (item: {
     id: number;
     title: string;
@@ -98,7 +90,6 @@ export default function ExpenseTrackerScreen() {
     setCategory(item.category);
   };
 
-  // Handle Delete
   const handleDelete = async (id: number) => {
     await deleteExpense(db, id);
     if (editingId === id) {
